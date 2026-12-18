@@ -43,20 +43,22 @@ SECTIONS = [
   (10, "Secret (safe evidence)", "`kubectl get secrets -n bookstore` — show names/type only; do not reveal values.", ["Q1-Kubernetes/10-secret"], ""),
   (11, "Deployments", "`kubectl get deployments -n bookstore` — show desired and ready replicas.", ["Q1-Kubernetes/11-deployments"],
    "The second command shows the backend's CPU/memory requests and limits and the liveness/readiness probes on <code>/health</code>."),
-  (12, "Application running", "Browser screenshot showing the deployed bookstore page and URL.", ["Q1-Kubernetes/12-application-running"], ""),
-  (13, "Book catalogue", "Show books successfully loaded from the backend.", ["Q1-Kubernetes/13-book-catalogue"], ""),
-  (14, "Demo order", "Show a successful demo order submission/response.", ["Q1-Kubernetes/14-demo-order"], ""),
+  (12, "Application running", "Browser screenshot showing the deployed bookstore page and URL.", ["Q1-Kubernetes/12-application-running", "Q1-Kubernetes/12-application-url"],
+   "Page served at <b>http://localhost:8080</b> through <code>kubectl -n bookstore port-forward svc/frontend 8080:80</code> (the terminal capture shows the port-forward and the HTTP 200 from that URL)."),
+  (13, "Book catalogue", "Show books successfully loaded from the backend.", ["Q1-Kubernetes/13-book-catalogue", "Q1-Kubernetes/13-api-books"], ""),
+  (14, "Demo order", "Show a successful demo order submission/response.", ["Q1-Kubernetes/14-demo-order", "Q1-Kubernetes/14-api-order"],
+   "Clicking <i>Place demo order</i> returns <code>Demo order accepted</code> with an order id (the app shows it with <code>alert()</code>; the headless capture displays that message as a banner). The same request with curl returns HTTP 201."),
  ]),
  ("Q2 – Part A: Prometheus & PromQL (20 Marks)", [
-  (15, "Backend metrics endpoint", "Open `/metrics` and show Prometheus-format metrics.", ["Q2-Prometheus/15-backend-metrics"],
+  (15, "Backend metrics endpoint", "Open `/metrics` and show Prometheus-format metrics.", ["Q2-Prometheus/15-metrics-curl", "Q2-Prometheus/15-backend-metrics"],
    "The backend uses <code>prom-client</code>: default process/Node.js metrics plus the counter <code>http_requests_total{method, route, status_code}</code>."),
   (16, "Prometheus target", "Status → Targets; backend scrape target should be UP.", ["Q2-Prometheus/16-prometheus-targets"],
    "Prometheus discovers the endpoints of Service <code>backend</code> in namespace <code>bookstore</code> (kubernetes_sd_configs, role endpoints). cAdvisor and kube-state-metrics are scraped too."),
-  (17, "HTTP request rate", "`sum(rate(http_requests_total[5m]))` — show query and result.", ["Q2-Prometheus/17-http-request-rate"],
+  (17, "HTTP request rate", "`sum(rate(http_requests_total[5m]))` — show query and result.", ["Q2-Prometheus/17-http-request-rate", "Q2-Prometheus/17-http-request-rate-graph"],
    "<b>Explanation:</b> <code>rate(...[5m])</code> converts each cumulative counter into a per-second rate averaged over 5 minutes (handling counter resets on Pod restarts); <code>sum</code> adds all routes, status codes and backend Pods → total requests per second served by the backend."),
   (18, "Requests by status", "`sum by (status_code) (http_requests_total)` — show query and result.", ["Q2-Prometheus/18-requests-by-status"],
    "<b>Explanation:</b> adds the raw counters (total requests since each Pod started) keeping only the <code>status_code</code> label → one total per HTTP status. The 500s come from the controlled error test used for the alert."),
-  (19, "Container CPU usage", "Show the bookstore namespace CPU query and its result.", ["Q2-Prometheus/19-container-cpu"],
+  (19, "Container CPU usage", "Show the bookstore namespace CPU query and its result.", ["Q2-Prometheus/19-container-cpu", "Q2-Prometheus/19-container-cpu-graph"],
    "<b>Explanation:</b> <code>container_cpu_usage_seconds_total</code> (cAdvisor) counts CPU seconds per container; its rate is CPU cores in use. <code>container!=\"\"</code> drops the Pod-level aggregate and <code>container!=\"POD\"</code> drops the pause container, so only application containers in <code>bookstore</code> are summed."),
  ]),
  ("Q2 – Part B: Grafana Dashboard (15 Marks)", [
@@ -71,12 +73,12 @@ SECTIONS = [
  ("Q2 – Part C: Alerting (10 Marks)", [
   (25, "Alert rule configuration", "Show rule name, query/condition and evaluation settings.", ["Q2-Alerting/25-alert-rule-configuration"], ""),
   (26, "5xx error-rate condition", "Show threshold: above 5% for 2 consecutive minutes.", ["Q2-Alerting/26-alert-condition"],
-   "Condition <code>C: $A &gt; 5 &amp;&amp; $B &gt; 0.1</code>, evaluated every 1 minute with a pending period of 2 minutes. A = 5xx error rate (%), B = total request rate (req/s)."),
-  (27, "Alert evaluation status", "Show current rule state and evaluation status.", ["Q2-Alerting/27-alert-evaluation-status"], ""),
+   "Condition <code>C: $A &gt; 5 &amp;&amp; $B &gt; 0.1</code>, evaluated every 1 minute with a <b>pending period of 2m</b> (Details tab), i.e. above 5% for 2 consecutive minutes. A = 5xx error rate (%), B = total request rate (req/s)."),
+  (27, "Alert evaluation status", "Show current rule state and evaluation status.", ["Q2-Alerting/27-alert-evaluation-status", "Q2-Alerting/27-alert-instances"], ""),
   (28, "Controlled alert demonstration", "Show controlled test/simulated metric firing; include minimum-traffic safeguard.",
-   ["Q2-Alerting/28-controlled-test", "Q2-Alerting/28-error-rate-panel"],
+   ["Q2-Alerting/28-controlled-test", "Q2-Alerting/28-alert-history", "Q2-Alerting/28-error-rate-panel"],
    "Test endpoint <code>GET /api/simulate-error</code> returns HTTP 500 (enabled by <code>ENABLE_ERROR_SIMULATION=true</code> in the ConfigMap). "
-   "<b>Minimum-traffic safeguard:</b> the rule only fires when traffic B &gt; 0.1 req/s (~6 requests/min); <code>clamp_min(..., 0.001)</code> avoids division by zero; No data → OK, so an idle backend never alerts."),
+   "The history shows Normal → Pending (05:35:40 UTC) → Alerting (05:37:40 UTC), exactly 2 minutes later, with A (error %) and B (req/s) at each evaluation. <b>Minimum-traffic safeguard:</b> the rule only fires when traffic B &gt; 0.1 req/s (~6 requests/min); <code>clamp_min(..., 0.001)</code> avoids division by zero; No data → OK, so an idle backend never alerts."),
  ]),
  ("Q2 – Part D: Documentation & Submission (5 Marks)", [
   (29, "README.md", "Show setup instructions, application URL, monitoring and verification steps.", ["Submission/29-readme"], ""),
@@ -111,7 +113,7 @@ body = [f'''<section class="cover">
 <p class="instr"><b>Notes:</b> Every screenshot below was captured from the running deployment after the task worked.
 Terminal screenshots show the exact command and its real output. Secret values and passwords are not shown.
 All files are in the forked repository; screenshots are stored under <code>screenshots/</code> using the suggested folder structure.</p>
-<h2>Summary</h2>{''.join(f'<h4>{E(s)}</h4>' + checklist(items) for s, items in SECTIONS)}
+<h2>Summary</h2>{''.join(f'<div class="keep"><h4>{E(s)}</h4>' + checklist(items) + '</div>' for s, items in SECTIONS)}
 </section>''']
 for s, items in SECTIONS:
     body.append(f'<section><h2>{E(s)}</h2>{"".join(item_block(*i) for i in items)}</section>')
@@ -129,6 +131,7 @@ table { border-collapse: collapse; width: 100%; font-size: 9pt; page-break-insid
 th, td { border: 1px solid #a9b8d0; padding: 5px 7px; text-align: left; vertical-align: top; word-break: break-word; }
 table.info th { width: 30%; background: #e9eef7; } table.check thead th { background: #dce6f2; }
 table.check td:first-child { width: 6%; } td.done { text-align: center; color: #0a7d32; font-weight: bold; width: 7%; }
+.keep { page-break-inside: avoid; } h2, h3, h4 { page-break-after: avoid; }
 .instr { font-size: 9pt; margin: 10px 0; }
 .item { margin: 0 0 16px; page-break-inside: avoid; }
 .item h3 { font-size: 11pt; color: #1f3864; margin: 8px 0 3px; border-bottom: 1px solid #c9d3e3; padding-bottom: 3px; }
