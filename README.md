@@ -90,7 +90,8 @@ docker push $DOCKERHUB_USER/bookstore-backend:1.0.0
 docker push $DOCKERHUB_USER/bookstore-frontend:1.0.0
 ```
 
-The published images are multi-architecture (`linux/amd64` and `linux/arm64`), built with:
+The published images are `linux/arm64` (the test cluster runs on Apple Silicon). Both Dockerfiles
+also build for `linux/amd64`; to publish a multi-architecture image use:
 ```bash
 docker buildx build --platform linux/amd64,linux/arm64 -t $DOCKERHUB_USER/bookstore-backend:1.0.0  --push ./backend
 docker buildx build --platform linux/amd64,linux/arm64 -t $DOCKERHUB_USER/bookstore-frontend:1.0.0 --push ./frontend

@@ -31,7 +31,7 @@ SECTIONS = [
   (3, "Docker images", "Run `docker images`; show both bookstore images and tags.", ["Q1-Docker/03-docker-images"], ""),
   (4, "Docker Hub images", "Show both images successfully pushed to your Docker Hub account.",
    ["Q1-Docker/04-dockerhub-push", "Q1-Docker/04-dockerhub-backend", "Q1-Docker/04-dockerhub-frontend"],
-   "Images are multi-architecture (linux/amd64 + linux/arm64): <code>docker.io/rishabh26104/bookstore-backend:1.0.0</code> and <code>docker.io/rishabh26104/bookstore-frontend:1.0.0</code>."),
+   "Pushed images (linux/arm64): <code>docker.io/rishabh26104/bookstore-backend:1.0.0</code> and <code>docker.io/rishabh26104/bookstore-frontend:1.0.0</code>."),
  ]),
  ("Q1 – Part B: Kubernetes Deployment (30 Marks)", [
   (5, "Namespace", "`kubectl get namespaces` — show bookstore namespace.", ["Q1-Kubernetes/05-namespace"], ""),
