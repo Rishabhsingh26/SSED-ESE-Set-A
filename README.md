@@ -6,11 +6,11 @@ The original question paper is in [QUESTION-PAPER.md](QUESTION-PAPER.md).
 
 | | |
 |---|---|
-| Student | _Name_ — _Roll number_ |
+| Student | Rishabh Singh — Roll No. 202401100300201 |
 | Fork | https://github.com/Rishabhsingh26/SSED-ESE-Set-A |
 | Cluster | Docker Desktop Kubernetes v1.36 (kind, 1 node, arm64) |
-| Backend image | `docker.io/DOCKERHUB_USER/bookstore-backend:1.0.0` — https://hub.docker.com/r/DOCKERHUB_USER/bookstore-backend |
-| Frontend image | `docker.io/DOCKERHUB_USER/bookstore-frontend:1.0.0` — https://hub.docker.com/r/DOCKERHUB_USER/bookstore-frontend |
+| Backend image | `docker.io/rishabh26104/bookstore-backend:1.0.0` — https://hub.docker.com/r/rishabh26104/bookstore-backend |
+| Frontend image | `docker.io/rishabh26104/bookstore-frontend:1.0.0` — https://hub.docker.com/r/rishabh26104/bookstore-frontend |
 
 ## Application URLs
 
@@ -80,7 +80,7 @@ The PostgreSQL connection string comes from the `DATABASE_URL` environment varia
 ### Build, tag and push
 
 ```bash
-export DOCKERHUB_USER=<your-docker-hub-username>
+export DOCKERHUB_USER=rishabh26104
 docker login
 
 docker build -t $DOCKERHUB_USER/bookstore-backend:1.0.0  ./backend
@@ -90,8 +90,11 @@ docker push $DOCKERHUB_USER/bookstore-backend:1.0.0
 docker push $DOCKERHUB_USER/bookstore-frontend:1.0.0
 ```
 
-For a cluster that runs on a different CPU architecture than the build machine, build multi-arch images:
-`docker buildx build --platform linux/amd64,linux/arm64 -t ... --push ./backend`.
+The published images are multi-architecture (`linux/amd64` and `linux/arm64`), built with:
+```bash
+docker buildx build --platform linux/amd64,linux/arm64 -t $DOCKERHUB_USER/bookstore-backend:1.0.0  --push ./backend
+docker buildx build --platform linux/amd64,linux/arm64 -t $DOCKERHUB_USER/bookstore-frontend:1.0.0 --push ./frontend
+```
 
 ## Part B — Kubernetes manifests
 
@@ -124,9 +127,6 @@ For a cluster that runs on a different CPU architecture than the build machine, 
 ### Deploy
 
 ```bash
-# Use your own image names in the manifests
-sed -i '' "s#DOCKERHUB_USER#$DOCKERHUB_USER#g" k8s/05-backend.yaml k8s/06-frontend.yaml   # macOS sed
-
 kubectl apply -f k8s/00-namespace.yaml
 kubectl apply -f k8s/
 kubectl -n bookstore rollout status deploy/postgres

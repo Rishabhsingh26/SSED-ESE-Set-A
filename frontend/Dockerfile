@@ -1,7 +1,9 @@
 # Frontend: multi-stage build (Node builds the Vite bundle, nginx serves it)
 
 # ---- Stage 1: build ----
-FROM node:22-alpine AS build
+# Runs on the build machine's own architecture: the output is static files that are
+# the same for every platform (also avoids esbuild crashing under QEMU emulation).
+FROM --platform=$BUILDPLATFORM node:22-alpine AS build
 WORKDIR /app
 COPY package*.json ./
 RUN npm install --no-audit --no-fund

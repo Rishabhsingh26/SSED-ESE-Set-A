@@ -33,7 +33,7 @@ spec:
             limits: { cpu: 50m, memory: 32Mi }
       containers:
         - name: backend
-          image: docker.io/DOCKERHUB_USER/bookstore-backend:1.0.0
+          image: docker.io/rishabh26104/bookstore-backend:1.0.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
